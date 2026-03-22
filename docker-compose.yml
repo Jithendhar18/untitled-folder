@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  bookstack:
+    image: lscr.io/linuxserver/bookstack:latest
+    container_name: bookstack
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - APP_URL=http://localhost:6875
+      - APP_KEY=base64:k0qcygmyFci53ilaiJn337H3H1oQYGuaL5zOxImlJMA=   # ✅ FIXED
+      - DB_HOST=bookstack_db
+      - DB_PORT=3306
+      - DB_USER=bookstack
+      - DB_PASS=bookstackpass
+      - DB_DATABASE=bookstackapp
+    volumes:
+      - ./bookstack_data:/config
+    ports:
+      - 6875:80
+    depends_on:
+      - bookstack_db
+
+  bookstack_db:
+    image: mysql:8.0
+    container_name: bookstack_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=bookstackapp
+      - MYSQL_USER=bookstack
+      - MYSQL_PASSWORD=bookstackpass
+    volumes:
+      - ./db_data:/var/lib/mysql
